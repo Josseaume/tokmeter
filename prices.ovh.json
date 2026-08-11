@@ -1,0 +1,18 @@
+{
+  "_comment": "Grille OVH AI Endpoints, prix par TOKEN en EUR (grille officielle du site ; l'API /v1/models renvoie des USD ~×1,18 — on force l'EUR pour comparer avec Scaleway à devise égale). Source : ovhcloud.com/fr/public-cloud/ai-endpoints/catalog/, relevé 2026-07-02. whisper facturé à la seconde d'audio, SDXL/Qwen3Guard gratuits → absents. Les modèles hors liste retombent sur les prix USD de l'API.",
+  "Qwen3.5-397B-A17B": { "in": 0.0000006, "out": 0.0000036, "currency": "EUR" },
+  "Qwen2.5-VL-72B-Instruct": { "in": 0.00000091, "out": 0.00000091, "currency": "EUR" },
+  "Meta-Llama-3_3-70B-Instruct": { "in": 0.00000067, "out": 0.00000067, "currency": "EUR" },
+  "Qwen3.6-27B": { "in": 0.0000004, "out": 0.0000027, "currency": "EUR" },
+  "Mistral-Nemo-Instruct-2407": { "in": 0.00000013, "out": 0.00000013, "currency": "EUR" },
+  "Qwen3.5-9B": { "in": 0.0000001, "out": 0.00000015, "currency": "EUR" },
+  "Mistral-7B-Instruct-v0.3": { "in": 0.0000001, "out": 0.0000001, "currency": "EUR" },
+  "Mistral-Small-3.2-24B-Instruct-2506": { "in": 0.00000009, "out": 0.00000028, "currency": "EUR" },
+  "Qwen3-32B": { "in": 0.00000008, "out": 0.00000023, "currency": "EUR" },
+  "gpt-oss-120b": { "in": 0.00000008, "out": 0.0000004, "currency": "EUR" },
+  "Qwen3-Coder-30B-A3B-Instruct": { "in": 0.00000006, "out": 0.00000022, "currency": "EUR" },
+  "gpt-oss-20b": { "in": 0.00000004, "out": 0.00000015, "currency": "EUR" },
+  "Qwen3-Embedding-8B": { "in": 0.0000001, "out": 0, "currency": "EUR" },
+  "bge-m3": { "in": 0.00000001, "out": 0, "currency": "EUR" },
+  "bge-multilingual-gemma2": { "in": 0.00000001, "out": 0, "currency": "EUR" }
+}

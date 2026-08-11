@@ -1,0 +1,19 @@
+{
+  "_comment": "Grille Scaleway Generative APIs (serverless, fr-par), prix par TOKEN en EUR (0.0000009 = 0,90 €/M). Source : scaleway.com/en/pricing/model-as-a-service/ + doc supported-models, relevé 2026-07-02. Free tier : 1M premiers tokens offerts. Batch API : -50 % (non modélisé ici). whisper/voxtral facturés à la minute → absents.",
+  "glm-5.2": { "in": 0.0000018, "out": 0.0000055, "currency": "EUR" },
+  "mistral-medium-3.5-128b": { "in": 0.0000015, "out": 0.0000075, "currency": "EUR" },
+  "llama-3.3-70b-instruct": { "in": 0.0000009, "out": 0.0000009, "currency": "EUR" },
+  "qwen3-235b-a22b-instruct-2507": { "in": 0.00000075, "out": 0.00000225, "currency": "EUR" },
+  "qwen3.5-397b-a17b": { "in": 0.0000006, "out": 0.0000036, "currency": "EUR" },
+  "devstral-2-123b-instruct-2512": { "in": 0.0000004, "out": 0.000002, "currency": "EUR" },
+  "holo2-30b-a3b": { "in": 0.0000003, "out": 0.0000007, "currency": "EUR" },
+  "qwen3.6-35b-a3b": { "in": 0.00000025, "out": 0.0000015, "currency": "EUR" },
+  "gemma-4-26b-a4b-it": { "in": 0.00000025, "out": 0.0000005, "currency": "EUR" },
+  "gemma-3-27b-it": { "in": 0.00000025, "out": 0.0000005, "currency": "EUR" },
+  "pixtral-12b-2409": { "in": 0.0000002, "out": 0.0000002, "currency": "EUR" },
+  "qwen3-coder-30b-a3b-instruct": { "in": 0.0000002, "out": 0.0000008, "currency": "EUR" },
+  "mistral-small-3.2-24b-instruct-2506": { "in": 0.00000015, "out": 0.00000035, "currency": "EUR" },
+  "gpt-oss-120b": { "in": 0.00000015, "out": 0.0000006, "currency": "EUR" },
+  "qwen3-embedding-8b": { "in": 0.0000001, "out": 0, "currency": "EUR" },
+  "bge-multilingual-gemma2": { "in": 0.0000001, "out": 0, "currency": "EUR" }
+}

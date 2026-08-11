@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>tokmeter · OVH ↔ Scaleway</title>
+<style>
+  :root {
+    --bg:#0b0e14; --panel:#131722; --panel2:#0f1320; --border:#232a3a;
+    --text:#e6edf3; --muted:#8b949e; --faint:#5a6472;
+    --good:#3fb950; --warn:#d29922; --bad:#f85149;
+    --ovh:#2f7cff; --scw:#a371f7;
+    --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header {
+    display:flex; align-items:center; gap:14px; padding:16px 22px;
+    border-bottom:1px solid var(--border); position:sticky; top:0; z-index:5;
+    background:rgba(11,14,20,.85); backdrop-filter:blur(8px);
+  }
+  header h1 { font-size:16px; margin:0; font-weight:600; letter-spacing:.2px; }
+  header h1 .dim { color:var(--muted); font-weight:400; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--faint); }
+  .dot.live { background:var(--good); box-shadow:0 0 0 0 rgba(63,185,80,.6); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(63,185,80,.5)} 70%{box-shadow:0 0 0 7px rgba(63,185,80,0)} 100%{box-shadow:0 0 0 0 rgba(63,185,80,0)} }
+  .spacer { flex:1; }
+  .updated { color:var(--faint); font-size:12px; font-family:var(--mono); }
+  main { padding:22px; max-width:1180px; margin:0 auto; }
+
+  .verdict {
+    display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px;
+  }
+  .verdict .chip {
+    background:var(--panel); border:1px solid var(--border); border-radius:10px;
+    padding:10px 14px; font-size:13px; color:var(--muted);
+  }
+  .verdict .chip b { color:var(--text); font-family:var(--mono); }
+
+  .panels { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:820px){ .panels { grid-template-columns:1fr; } }
+
+  .panel {
+    background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    padding:18px 18px 8px; position:relative; overflow:hidden;
+  }
+  .panel::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:var(--accent); }
+  .panel .phead { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .panel .phead .name { font-size:15px; font-weight:600; }
+  .panel .phead .badge {
+    font-size:11px; padding:2px 8px; border-radius:999px; font-family:var(--mono);
+    background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent);
+  }
+  .panel .phead .off { background:#20242e; color:var(--faint); }
+
+  .bigcost { font-family:var(--mono); font-size:30px; font-weight:600; line-height:1; }
+  .bigcost small { font-size:13px; color:var(--muted); font-weight:400; }
+
+  .budget { margin:12px 0 14px; }
+  .budget .row { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:5px; font-family:var(--mono); }
+  .bar { height:8px; border-radius:6px; background:#0c1018; overflow:hidden; border:1px solid var(--border); }
+  .bar > span { display:block; height:100%; width:0; background:var(--good); transition:width .4s ease, background .3s; }
+
+  .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 14px; }
+  .metric { background:var(--panel2); border:1px solid var(--border); border-radius:9px; padding:9px 10px; }
+  .metric .k { font-size:11px; color:var(--muted); }
+  .metric .v { font-family:var(--mono); font-size:15px; margin-top:2px; }
+
+  .spark { width:100%; height:40px; display:block; margin-bottom:12px; }
+
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th { text-align:left; color:var(--faint); font-weight:500; padding:6px 6px; border-bottom:1px solid var(--border); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
+  td { padding:6px 6px; border-bottom:1px solid #1a2030; font-family:var(--mono); }
+  td.num, th.num { text-align:right; }
+  .muted { color:var(--muted); }
+  .sect { font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--faint); margin:16px 0 8px; }
+
+  .feed { margin-top:22px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }
+  .feed h3 { margin:0 0 10px; font-size:13px; font-weight:600; }
+  .pill { font-family:var(--mono); font-size:10.5px; padding:1px 7px; border-radius:999px; }
+  .pill.ovh { background:color-mix(in srgb,var(--ovh) 20%,transparent); color:var(--ovh); }
+  .pill.scw { background:color-mix(in srgb,var(--scw) 20%,transparent); color:var(--scw); }
+  .tag { font-size:10px; color:var(--warn); border:1px solid var(--warn); border-radius:5px; padding:0 4px; margin-left:6px; }
+  .empty { color:var(--faint); font-size:13px; padding:14px 0; }
+  a { color:var(--ovh); }
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="dot"></span>
+  <h1>tokmeter <span class="dim">· conso de tokens — OVH ↔ Scaleway</span></h1>
+  <span class="spacer"></span>
+  <span class="updated" id="updated">en attente…</span>
+</header>
+
+<main>
+  <div class="verdict" id="verdict"></div>
+  <div class="panels" id="panels"></div>
+
+  <div class="feed">
+    <h3>Activité récente</h3>
+    <div id="feed-body"><div class="empty">Aucun appel pour l'instant. Pointe ton client sur <code>http://localhost:8000/ovh/v1</code> ou <code>/scw/v1</code>.</div></div>
+  </div>
+</main>
+
+<script>
+const ACCENT = { ovh:"#2f7cff", scw:"#a371f7" };
+const SYM = { USD:"$", EUR:"€" };
+
+function money(v, cur) {
+  if (v == null) return "—";
+  const s = SYM[cur] || "";
+  const dec = Math.abs(v) < 0.01 ? 6 : (Math.abs(v) < 1 ? 4 : 2);
+  const num = v.toFixed(dec);
+  return s ? s + num : num + " " + (cur || "");
+}
+function n(v) { return (v || 0).toLocaleString("fr-FR"); }
+function pct(a, b) { return b ? Math.min(100, (a / b) * 100) : 0; }
+function fmtTime(ts) { return new Date(ts * 1000).toLocaleTimeString("fr-FR"); }
+
+function spark(series, accent) {
+  const w = 300, h = 40, pad = 3;
+  if (!series.length) return `<svg class="spark" viewBox="0 0 ${w} ${h}"></svg>`;
+  const vals = series.map(s => s.total_tokens || 0);
+  const max = Math.max(...vals, 1);
+  const step = series.length > 1 ? (w - pad * 2) / (series.length - 1) : 0;
+  const pts = vals.map((v, i) => {
+    const x = pad + i * step;
+    const y = h - pad - (v / max) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  const last = pts.split(" ").pop().split(",");
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline fill="none" stroke="${accent}" stroke-width="1.6" points="${pts}" />
+    <circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="${accent}" />
+  </svg>`;
+}
+
+function panelHTML(p, agg, models, series) {
+  const accent = ACCENT[p.prefix] || "#888";
+  const spent = p.spent || 0;
+  const budget = p.budget;
+  const used = budget ? pct(spent, budget) : 0;
+  const barColor = used < 60 ? "var(--good)" : used < 90 ? "var(--warn)" : "var(--bad)";
+  const cost = agg ? agg.cost : 0;
+  const cur = (agg && agg.currency) || p.currency;
+  const calls = agg ? agg.calls : 0;
+  const tin = agg ? agg.tok_in : 0, tout = agg ? agg.tok_out : 0;
+  const lat = agg ? agg.avg_latency_ms : null;
+  const errs = agg ? agg.errors : 0;
+
+  const badge = p.configured
+    ? `<span class="badge">clé OK</span>`
+    : `<span class="badge off">clé non configurée</span>`;
+
+  const budgetHTML = budget != null ? `
+    <div class="budget">
+      <div class="row"><span>budget</span><span>${money(spent, p.currency)} / ${money(budget, p.currency)} · ${used.toFixed(0)}%</span></div>
+      <div class="bar"><span style="width:${used}%;background:${barColor}"></span></div>
+    </div>` : "";
+
+  const rows = models.length ? models.map(m => `
+    <tr>
+      <td>${m.model || "?"}</td>
+      <td class="num">${n(m.calls)}</td>
+      <td class="num muted">${n(m.tok_in)}/${n(m.tok_out)}</td>
+      <td class="num">${money(m.cost, m.currency)}</td>
+    </tr>`).join("") : `<tr><td colspan="4" class="empty">pas encore d'appel</td></tr>`;
+
+  return `
+  <div class="panel" style="--accent:${accent}">
+    <div class="phead"><span class="name">${p.label || p.prefix}</span>${badge}
+      <span class="spacer" style="flex:1"></span>
+      <code class="muted" style="font-size:11px">/${p.prefix}/v1</code>
+    </div>
+    <div class="bigcost">${money(cost, cur)} <small>cumulé</small></div>
+    ${budgetHTML}
+    <div class="metrics">
+      <div class="metric"><div class="k">appels</div><div class="v">${n(calls)}</div></div>
+      <div class="metric"><div class="k">tokens in</div><div class="v">${n(tin)}</div></div>
+      <div class="metric"><div class="k">tokens out</div><div class="v">${n(tout)}</div></div>
+      <div class="metric"><div class="k">latence moy.</div><div class="v">${lat != null ? Math.round(lat) + "ms" : "—"}</div></div>
+    </div>
+    ${spark(series, accent)}
+    <div class="sect">par modèle${errs ? ` · <span style="color:var(--bad)">${errs} err</span>` : ""}</div>
+    <table>
+      <thead><tr><th>modèle</th><th class="num">appels</th><th class="num">in/out</th><th class="num">coût</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function verdictHTML(d) {
+  const provs = d.by_provider || [];
+  if (provs.length < 2) return "";
+  const withData = provs.filter(p => p.calls > 0);
+  if (withData.length < 2) return "";
+  const chips = [];
+  // latence
+  const fast = [...withData].sort((a, b) => (a.avg_latency_ms || 0) - (b.avg_latency_ms || 0))[0];
+  chips.push(`<div class="chip">⚡ plus rapide : <b>${fast.provider.toUpperCase()}</b> (${Math.round(fast.avg_latency_ms)}ms)</div>`);
+  // coût / 1k tokens (par fournisseur, dans sa devise)
+  withData.forEach(p => {
+    const tot = (p.tok_in || 0) + (p.tok_out || 0);
+    if (tot && p.cost) {
+      const per1k = (p.cost / tot) * 1000;
+      chips.push(`<div class="chip">${p.provider.toUpperCase()} : <b>${money(per1k, p.currency)}</b>/1k tok</div>`);
+    }
+  });
+  return chips.join("");
+}
+
+function render(d) {
+  document.getElementById("dot").classList.add("live");
+  document.getElementById("updated").textContent = "maj " + new Date().toLocaleTimeString("fr-FR");
+  document.getElementById("verdict").innerHTML = verdictHTML(d);
+
+  const byProv = Object.fromEntries((d.by_provider || []).map(p => [p.provider, p]));
+  const models = d.by_model || [];
+  const series = d.series || [];
+
+  document.getElementById("panels").innerHTML = (d.providers || []).map(p =>
+    panelHTML(
+      p,
+      byProv[p.prefix],
+      models.filter(m => m.provider === p.prefix),
+      series.filter(s => s.provider === p.prefix)
+    )
+  ).join("");
+
+  const recent = d.recent || [];
+  const feed = document.getElementById("feed-body");
+  if (!recent.length) {
+    feed.innerHTML = `<div class="empty">Aucun appel pour l'instant. Pointe ton client sur <code>http://localhost:8000/ovh/v1</code> ou <code>/scw/v1</code>.</div>`;
+    return;
+  }
+  feed.innerHTML = `<table>
+    <thead><tr><th>heure</th><th>fourn.</th><th>modèle</th><th class="num">in</th><th class="num">out</th><th class="num">coût</th><th class="num">latence</th><th class="num">http</th></tr></thead>
+    <tbody>${recent.map(r => `
+      <tr>
+        <td class="muted">${fmtTime(r.ts)}</td>
+        <td><span class="pill ${r.provider}">${r.provider}</span></td>
+        <td>${r.model || "?"}${r.estimated ? '<span class="tag">estimé</span>' : ""}${r.stream ? "" : ""}</td>
+        <td class="num muted">${n(r.prompt_tokens)}</td>
+        <td class="num muted">${n(r.completion_tokens)}</td>
+        <td class="num">${money(r.cost, r.currency)}</td>
+        <td class="num muted">${r.latency_ms != null ? Math.round(r.latency_ms) + "ms" : "—"}</td>
+        <td class="num" style="color:${r.status >= 400 ? "var(--bad)" : "var(--good)"}">${r.status || "—"}</td>
+      </tr>`).join("")}</tbody></table>`;
+}
+
+async function refresh() {
+  try {
+    const r = await fetch("/stats");
+    render(await r.json());
+  } catch (e) { /* offline */ }
+}
+
+// SSE : maj immédiate à chaque appel + snapshot initial ; poll de secours toutes les 5 s
+function connect() {
+  const es = new EventSource("/events");
+  es.addEventListener("snapshot", e => render(JSON.parse(e.data)));
+  es.addEventListener("call", () => refresh());
+  es.onerror = () => { document.getElementById("dot").classList.remove("live"); };
+}
+connect();
+setInterval(refresh, 5000);
+refresh();
+</script>
+</body>
+</html>

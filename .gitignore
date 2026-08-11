@@ -1,0 +1,16 @@
+# Secrets — ne jamais committer
+.env
+*.key
+
+# Base de données locale
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.python-version
+
+# OS
+.DS_Store
